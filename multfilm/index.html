@@ -302,7 +302,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--deep);ba
     <div class="dl" aria-label="Сроки приёма заказов">
       <div><b>до 25 декабря</b>авторские мультфильмы</div>
       <div><b>до 29 декабря</b>шаблонные мультфильмы</div>
-      <div><b>30–31 декабря</b>срочно +50%, только после подтверждения, что есть свободное время</div>
+      <div><b>30–31 декабря</b>заказы, оформленные в эти дни, — срочные, +50%, только после подтверждения свободного времени</div>
     </div>
     <p class="pnote">Оплата через Kaspi: счёт по номеру телефона или Kaspi QR.</p>
   </div>
@@ -404,7 +404,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--deep);ba
       <details><summary>Чем шаблон отличается от авторского?</summary><p>В шаблоне сюжет готовый: я меняю имя, внешность героя и слова поздравления. Авторский мультфильм пишу с нуля под вашу историю: свой сценарий, герои и сцены. Сценарий согласуем до начала работы.</p></details>
       <details><summary>Сколько правок входит в стоимость?</summary><p>В шаблоне — одна правка текста. В авторском — до двух правок в рамках утверждённого сценария. Изменение сцен, внешности героев или сценария по вашей инициативе оплачивается отдельно. Мои ошибки исправляю бесплатно.</p></details>
       <details><summary>Как и когда оплачивать?</summary><p>Через Kaspi: выставлю счёт по номеру телефона или дам Kaspi QR. Шаблон — 100% до начала работы. Авторский — 50% предоплата и 50% перед передачей готового ролика.</p></details>
-      <details><summary>Сколько ждать и до какого числа можно заказать?</summary><p>Шаблонный ролик — 1–2 дня. Авторский — срок назову после согласования сценария. К Новому году: авторские принимаю до 25 декабря, шаблонные — до 29 декабря. 30–31 декабря — срочные заказы с доплатой 50%. Беру их только после того, как подтвержу, что есть свободное время: доплата сама по себе выполнение не гарантирует.</p></details>
+      <details><summary>Сколько ждать и до какого числа можно заказать?</summary><p>Шаблонный ролик — 1–2 дня. Авторский — срок назову после согласования сценария. К Новому году: авторские принимаю до 25 декабря, шаблонные — до 29 декабря. Заказы, оформленные 30–31 декабря, — срочные, с доплатой 50%. Если заказали раньше, а ролик нужен к 31-му, доплаты нет. Беру их только после того, как подтвержу, что есть свободное время: доплата сама по себе выполнение не гарантирует.</p></details>
       <details><summary>Что будет с фотографиями моего ребёнка?</summary><p>Фото нужны, чтобы создать персонажа: для этого я загружаю их в сторонние ИИ-сервисы для генерации изображений и видео. Использую их только для вашего мультфильма. Готовый ролик публикую в портфолио и соцсетях только с вашего разрешения.</p></details>
       <details><summary>Как создаётся мультфильм?</summary><p>С помощью нейросетей. Сюжет, сцены, голос и монтаж собираю и проверяю сама. Персонажа делаю по вашим фото: чем чётче лицо, тем больше сходство.</p></details>
       <details><summary>Как я получу ролик?</summary><p>Видео приходит в WhatsApp в вертикальном формате. Его можно сразу показать на телефоне, переслать родным или выложить в сторис.</p></details>
@@ -470,12 +470,14 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--deep);ba
       msg=document.getElementById('msg'),date=document.getElementById('date');
   var t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());date.min=t.toISOString().slice(0,10);
   function fmt(n){return n.toLocaleString('ru-RU').replace(/ /g,' ')+' ₸'}
-  function urgent(){if(!date.value)return false;var p=date.value.split('-');return p[1]==='12'&&(p[2]==='30'||p[2]==='31')}
+  // urgent = order placed on 30–31 Dec (Astana time), regardless of the delivery date
+  function todayAstana(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Almaty'}).format(new Date())}catch(e){return t.toISOString().slice(0,10)}}
+  function urgent(){var p=todayAstana().split('-');return p[1]==='12'&&(p[2]==='30'||p[2]==='31')}
   function calc(){
     var r=f.querySelector('input[name=len]:checked').value.split('|'),sum=+r[0],u=urgent();
     if(sum&&u)sum=Math.round(sum*1.5);
     tot.textContent=sum?fmt(sum):'по договорённости';
-    tn.textContent=u?'Срочный заказ +50%. Принимаю только после подтверждения, что есть свободное время.':(sum?'':'Сценарий и цену обсудим в WhatsApp.');
+    tn.textContent=u?'Заказ 30–31 декабря — срочный, +50%. Принимаю только после подтверждения, что есть свободное время.':(sum?'':'Сценарий и цену обсудим в WhatsApp.');
     return{sum:sum,name:r[1],u:u};
   }
   f.querySelectorAll('input[name=len]').forEach(function(r){r.addEventListener('change',calc)});
